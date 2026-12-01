@@ -325,7 +325,7 @@ if(sync)a=agg;else for(const k in mine)a[k]=[mine[k]?1:0,mine[k]?0:1];
 $("spn").textContent=sync?"Classement global, mis à jour en direct":"Classement basé sur tes votes";
 const r=C.map((c,i)=>{const s=a[i]?a[i][0]:0,p=a[i]?a[i][1]:0;return{i,s,p,sc:(s+1)/(s+p+2)}}).sort((x,y)=>y.sc-x.sc);
 $("spr").innerHTML=r.map((x,k)=>'<div class="rk"><em>'+(k+1)+'</em>'+av(C[x.i])+'<div><b>'+C[x.i].n+'</b><i style="width:'+Math.round(x.sc*100)+'%"></i><span>'+x.s+' smash · '+x.p+' pass</span></div></div>').join("")}
-const SUPABASE_URL=https://znmakyvhnrbppzhiykya.supabase.co/rest/v1/"",SUPABASE_KEY="sb_publishable_lYtZege3m9ojRSxVa-mYrA_2W3_sC8S";
+const SUPABASE_URL=https://znmakyvhnrbppzhiykya.supabase.co"",SUPABASE_KEY="sb_publishable_lYtZege3m9ojRSxVa-mYrA_2W3_sC8S";
 (function(){
 if(!SUPABASE_URL||!window.supabase)return;
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
