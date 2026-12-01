@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <title>Lamarinator</title>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3efe6;--card:#fffdf8;--tx:#1b1b1b;--mu:#6f6a5e;--ac:#f2b705;--ac2:#c98f00;--bd:#d9d2c0}
@@ -48,7 +49,12 @@ main{position:relative;z-index:1}
 .rw img{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none}
 @keyframes mv{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.rw{animation:none}}
-.tabs #t3{grid-column:1/-1}
+.big{width:150px;height:150px;border-radius:50%;object-fit:cover;display:block;margin:6px auto;border:3px solid var(--ac)}
+.rk{display:flex;align-items:center;gap:10px;text-align:left;padding:7px 0;border-bottom:1px solid var(--bd)}
+.rk em{font-style:normal;font-weight:800;width:26px;color:var(--mu)}
+.rk img{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none}
+.rk div{flex:1;min-width:0}.rk b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk i{display:block;height:5px;background:var(--ac);border-radius:4px;margin:4px 0 2px}.rk span{font-size:12px;color:var(--mu)}
 .sr{width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;margin:8px 0 6px}
 .li{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 0;border-bottom:1px solid var(--bd)}
 .li img{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none}
@@ -60,7 +66,7 @@ main{position:relative;z-index:1}
 <main>
 <h1>Lamarinator</h1>
 <p class="sub">Pense à un Lamar, je le devinerai.</p>
-<div class="tabs"><button id="t1" class="pri" onclick="mode('g')">Devine mon Lamar</button><button id="t2" onclick="mode('q')">Quel Lamar es-tu ?</button><button id="t3" onclick="mode('l')">Tous les Lamar</button></div>
+<div class="tabs"><button id="t1" class="pri" onclick="mode('g')">Devine mon Lamar</button><button id="t2" onclick="mode('q')">Quel Lamar es-tu ?</button><button id="t3" onclick="mode('l')">Tous les Lamar</button><button id="t4" onclick="mode('s')">Smash or Pass</button></div>
 <div class="card">
 <div id="start">
 <img class="mascot" alt="">
@@ -90,6 +96,12 @@ main{position:relative;z-index:1}
 <div class="nm" id="et"></div>
 <p class="hd" id="ed"></p>
 <button class="pri" style="width:100%" onclick="begin()">Rejouer</button>
+</div>
+<div id="sp" class="hide">
+<div id="spg"></div>
+<div class="nm" style="margin-top:20px">Classement</div>
+<div class="hd" id="spn"></div>
+<div id="spr"></div>
 </div>
 <div id="ls" class="hide">
 <div class="nm" id="lt"></div>
@@ -221,7 +233,7 @@ const C=[
 const $=id=>document.getElementById(id);
 let w,asked,cur,cand,total=30;
 $("cnt").textContent=C.length;
-function show(id){["start","play","guess","end","qz","qres","ls"].forEach(i=>$(i).classList.toggle("hide",i!==id))}
+function show(id){["start","play","guess","end","qz","qres","ls","sp"].forEach(i=>$(i).classList.toggle("hide",i!==id))}
 function begin(){w=C.map(()=>1);asked=[];cand=null;show("play");next()}
 function sum(){return w.reduce((a,b)=>a+b,0)}
 function pick(){
@@ -277,9 +289,9 @@ q("Si tu avais un pouvoir…",[["L’invisibilité","mask basic"],["Contrôler l
 q("Que dira-t-on de toi à ton départ ?",[["Un modèle pour nous tous","hero badge"],["Il nous a fait vivre des trucs de ouf","upside green game"],["On ne l’a jamais vraiment connu","mask white bw"],["Il nous a marqués, en bien ou en mal","villain angry yellow"]])
 ];
 let qi=0,qa=[];
-function mode(m){["t1","t2","t3"].forEach((t,i)=>$(t).className=["g","q","l"][i]==m?"pri":"");if(m=="g")show("start");else if(m=="q")startQuiz();else{$("lq").value="";lfill();show("ls")}}
+function mode(m){["t1","t2","t3","t4"].forEach((t,i)=>$(t).className=["g","q","l","s"][i]==m?"pri":"");if(m=="g")show("start");else if(m=="q")startQuiz();else if(m=="s"){spInit();show("sp")}else{$("lq").value="";lfill();show("ls")}}
 function lfill(){const s=$("lq").value.toLowerCase(),l=C.filter(c=>(c.n+c.h).toLowerCase().includes(s));$("lt").textContent=C.length+" Lamar existants";$("ll").innerHTML=l.map(c=>'<div class="li">'+av(c).replace('<img','<img loading="lazy"')+'<div><b>'+c.n+'</b><span>'+c.h+'</span></div></div>').join("")||'<p class="hd">Aucun Lamar trouvé</p>'}
-function startQuiz(){qi=0;qa=[];$("t1").className="";$("t3").className="";$("t2").className="pri";show("qz");qshow()}
+function startQuiz(){qi=0;qa=[];$("t1").className="";$("t3").className="";$("t4").className="";$("t2").className="pri";show("qz");qshow()}
 function qshow(){const q=QZ[qi];$("qb").style.width=qi/QZ.length*100+"%";$("qzt").textContent=q[0];$("qzo").innerHTML=q[1].map((o,i)=>'<button onclick="pickOpt('+i+')">'+o[0]+'</button>').join("")}
 function pickOpt(i){qa.push(QZ[qi][1][i][1]);qi++;qi<QZ.length?qshow():qres()}
 function qres(){
@@ -294,6 +306,35 @@ document.querySelectorAll(".mascot").forEach(m=>m.src=IMG["@kvn_asap2"]);
 (function(){const ks=Object.keys(IMG),bg=document.getElementById("bg"),n=Math.ceil(innerHeight/98)+1;
 for(let r=0;r<n;r++){const a=ks.slice().sort(()=>Math.random()-.5),d=document.createElement("div");d.className="rw";
 d.innerHTML=a.concat(a).map(k=>'<img alt="" src="'+IMG[k]+'">').join("");bg.appendChild(d)}})();
+
+let mine={},order=[],pos=0,agg={},dbr=null,uid=null,saving=false,again=false,sync=false;
+try{mine=JSON.parse(localStorage.getItem("lamar_sp")||"{}")}catch(e){}
+function spBuild(){order=C.map((c,i)=>i).filter(i=>!(i in mine)).sort(()=>Math.random()-.5);pos=0}
+function spInit(){spBuild();spRender();rkRender()}
+function spRender(){
+const g=$("spg");
+if(pos>=order.length){g.innerHTML='<p class="hd">Tu as voté pour tous les Lamar.</p><button class="pri" style="width:100%" onclick="spReset()">Revoter</button>';return}
+const c=C[order[pos]];
+g.innerHTML='<div class="bar"><i style="width:'+Math.round((C.length-(order.length-pos))/C.length*100)+'%"></i></div>'+av(c).replace('<img','<img class="big"')+'<div class="nm">'+c.n+'</div><div class="hd">'+c.h+'</div><div class="row"><button class="pri" onclick="vote(1)">Smash</button><button onclick="vote(0)">Pass</button></div>'}
+function vote(s){mine[order[pos]]=s;if(dbr)dbr.rpc("vote",{p_id:order[pos],p_smash:!!s}).then(()=>{},()=>{});pos++;try{localStorage.setItem("lamar_sp",JSON.stringify(mine))}catch(e){}save();spRender();rkRender()}
+function spReset(){mine={};try{localStorage.removeItem("lamar_sp")}catch(e){}save();spBuild();spRender();rkRender()}
+async function save(){if(!dbr||!uid)return;if(saving){again=true;return}saving=true;do{again=false;try{await dbr.doc("votes/"+uid).set({v:mine})}catch(e){}}while(again);saving=false}
+function rkRender(){
+let a={};
+if(sync)a=agg;else for(const k in mine)a[k]=[mine[k]?1:0,mine[k]?0:1];
+$("spn").textContent=sync?"Classement global, mis à jour en direct":"Classement basé sur tes votes";
+const r=C.map((c,i)=>{const s=a[i]?a[i][0]:0,p=a[i]?a[i][1]:0;return{i,s,p,sc:(s+1)/(s+p+2)}}).sort((x,y)=>y.sc-x.sc);
+$("spr").innerHTML=r.map((x,k)=>'<div class="rk"><em>'+(k+1)+'</em>'+av(C[x.i])+'<div><b>'+C[x.i].n+'</b><i style="width:'+Math.round(x.sc*100)+'%"></i><span>'+x.s+' smash · '+x.p+' pass</span></div></div>').join("")}
+const SUPABASE_URL="",SUPABASE_KEY="";
+(function(){
+if(!SUPABASE_URL||!window.supabase)return;
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let t;
+async function load(){const r=await db.from("lamars").select("id,votes_smash,votes_pass");if(r.error||!r.data)return;const a={};r.data.forEach(x=>a[x.id]=[x.votes_smash,x.votes_pass]);agg=a;sync=true;rkRender()}
+load();
+db.channel("classement").on("postgres_changes",{event:"UPDATE",schema:"public",table:"lamars"},()=>{clearTimeout(t);t=setTimeout(load,800)}).subscribe();
+dbr=db;
+})();
 </script>
 </body>
 </html>
