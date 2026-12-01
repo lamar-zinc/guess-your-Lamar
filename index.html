@@ -108,6 +108,41 @@ main{position:relative;z-index:1}
 <div class="q" id="qzt"></div>
 <div class="opts" id="qzo"></div>
 </div>
+  <div id="tab-smash" style="display:none; width:100%;">
+  <div class="card" id="sop-game">
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span id="sop-count">1 / 14</span>
+        <span id="sop-score-live">🔥 0 Smash · ❌ 0 Pass</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="sop-bar" style="width:0%"></div></div>
+    </div>
+
+    <div class="result-img-wrap" style="width:160px; height:160px; border-radius:20px; margin-bottom:14px;">
+      <img id="sop-img" src="" alt="Lamar">
+    </div>
+    <h2 class="result-name" id="sop-name" style="font-size:24px;">Nom du Lamar</h2>
+    <p class="result-desc" id="sop-desc" style="margin-bottom:20px;">Description...</p>
+
+    <div class="btn-row" style="grid-template-columns: 1fr 1fr;">
+      <button class="btn btn-no" onclick="voteSop(false)" style="font-size:16px; padding:14px;">
+        ❌ PASS
+      </button>
+      <button class="btn btn-yes" onclick="voteSop(true)" style="font-size:16px; padding:14px;">
+        🔥 SMASH
+      </button>
+    </div>
+  </div>
+
+  <!-- Écran de fin avec le récapitulatif -->
+  <div class="card" id="sop-end" style="display:none; text-align:center;">
+    <div class="badge">Verdict Final</div>
+    <h2 class="result-name" id="sop-summary-title">Ton tableau de chasse</h2>
+    <p class="result-desc" id="sop-summary-text"></p>
+    <div id="sop-list" style="text-align:left; margin:16px 0; max-height:240px; overflow-y:auto;"></div>
+    <button class="btn btn-restart" onclick="initSop()">🔄 Rejouer au Smash or Pass</button>
+  </div>
+</div>
 <div id="qres" class="hide">
 <div class="n">Tu ressembles à…</div>
 <div class="av" id="rav"></div>
@@ -223,6 +258,64 @@ const C=[
 ["noir de fou", "@NAYRSYO", "❤️", "anime red"],
 ["lamarimnida", "@sjxkfz", "🇰🇷", "flag red"]
 ].map(c=>({n:c[0],h:c[1],e:c[2],a:new Set(c[3].split(" "))}));
+let sopIndex = 0;
+let sopList = [];
+let sopResults = [];
+
+function initSop() {
+  sopIndex = 0;
+  sopResults = [];
+  // Mélange aléatoirement tes personnages existants (LAMARS)
+  sopList = [...LAMARS].sort(() => Math.random() - 0.5);
+  document.getElementById('sop-game').style.display = 'block';
+  document.getElementById('sop-end').style.display = 'none';
+  renderSop();
+}
+
+function renderSop() {
+  const total = sopList.length;
+  if (sopIndex >= total) return showSopEnd();
+
+  const lamar = sopList[sopIndex];
+  const smashes = sopResults.filter(r => r.smash).length;
+  const passes = sopResults.length - smashes;
+
+  document.getElementById('sop-count').textContent = `${sopIndex + 1} / ${total}`;
+  document.getElementById('sop-score-live').textContent = `🔥 ${smashes} Smash · ❌ ${passes} Pass`;
+  document.getElementById('sop-bar').style.width = `${(sopIndex / total) * 100}%`;
+
+  // Récupère automatiquement la photo depuis ton objet IMG
+  document.getElementById('sop-img').src = IMG[lamar.id] || '';
+  document.getElementById('sop-name').textContent = lamar.name;
+  document.getElementById('sop-desc').textContent = lamar.desc || lamar.title || '';
+}
+
+function voteSop(isSmash) {
+  sopResults.push({ lamar: sopList[sopIndex], smash: isSmash });
+  sopIndex++;
+  renderSop();
+}
+
+function showSopEnd() {
+  document.getElementById('sop-game').style.display = 'none';
+  document.getElementById('sop-end').style.display = 'block';
+
+  const smashes = sopResults.filter(r => r.smash);
+  document.getElementById('sop-summary-text').textContent =
+    `Tu as Smash ${smashes.length} Lamar sur ${sopList.length} !`;
+
+  document.getElementById('sop-list').innerHTML = sopResults.map(r => `
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 12px; margin-bottom:6px; border-radius:10px; background:rgba(255,255,255,0.04);">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="${IMG[r.lamar.id] || ''}" style="width:36px; height:36px; border-radius:50%; object-fit:cover;">
+        <span style="font-weight:700; font-size:14px;">${r.lamar.name}</span>
+      </div>
+      <span style="font-weight:800; font-size:13px; color:${r.smash ? '#68d391' : '#fc8181'};">
+        ${r.smash ? '🔥 SMASH' : '❌ PASS'}
+      </span>
+    </div>
+  `).join('');
+}
 const $=id=>document.getElementById(id);
 let w,asked,cur,cand,total=30;
 $("cnt").textContent=C.length;
